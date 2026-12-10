@@ -503,7 +503,8 @@ pre{margin:12px 0 0;padding:14px 16px;background:var(--code);border:1px solid va
 </div>
 <div class="card"><div class="ch"><i data-i="cloud"></i>Your data</div><p class="dst" id="d-st">In this browser</p>
 <div class="dacts"><button class="btn" id="d-link" type="button" hidden><i data-i="link"></i><span>Link data file</span></button><button class="btn" id="d-down" type="button"><i data-i="download"></i>Download backup</button><button class="btn" id="d-load" type="button"><i data-i="upload"></i>Restore backup</button></div>
-<input type="file" id="d-file" accept=".json,application/json" hidden></div>
+<input type="file" id="d-file" accept=".json,application/json" hidden>
+<div id="cl" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><p class="dst" id="cl-st">Sync across devices: enter your passphrase once on each device.</p><form id="cl-f" class="dacts"><input id="cl-p" type="password" placeholder="Passphrase" aria-label="Sync passphrase" autocomplete="current-password" style="flex:1 1 9em"><button class="btn pri" type="submit">Connect</button></form><button class="btn" id="cl-x" type="button" hidden>Disconnect this device</button></div></div>
 </aside>
 </div>
 
@@ -1032,7 +1033,7 @@ setInterval(()=>{tick();const t=today();if(t!==day0){day0=t;renderAll()}},1000);
 
 /* local store: this browser, plus an optional data file */
 const KEY='faang-dsa-tracker',clone=x=>x==null?x:JSON.parse(JSON.stringify(x)),SEED=JSON.parse($('#seed-data').textContent);
-let ST=null,lsOk=true,FH=null,fperm=false,ftimer=0,fstat='';
+let ST=null,lsOk=true,FH=null,fperm=false,ftimer=0,fstat='',CP=null,ctimer=0,cstat='',cOn=false;try{CP=localStorage.getItem('dsa-pass')}catch(e){}
 try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){lsOk=false}
 if(!ST||!ST.problems||!ST.meta)ST=clone(SEED);
 const subs={};
@@ -1045,10 +1046,10 @@ const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open(KEY,1);o.onu
 function dataStatus(){
   const t=ST.savedAt?new Date(ST.savedAt).toLocaleString('en-IN',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   $('#d-st').textContent=(lsOk?'Saved in this browser':'Not saved in this browser')+(FH?(fperm?' and in '+FH.name:'. Data file needs reconnecting'):'')+(t?'. Last change '+t+'.':'.')+(fstat?' '+fstat[0].toUpperCase()+fstat.slice(1)+'.':'');
-  $('#svd').classList.toggle('bad',!lsOk);$('#svd').innerHTML=I(lsOk?'check':'x')+'<span>'+(lsOk?'Saved':'Not saved')+'</span>';$('#svd').title=$('#d-st').textContent+(lsOk?' Every change saves by itself.':' Download a backup now.');
+  $('#svd').classList.toggle('bad',!lsOk);$('#svd').innerHTML=I(lsOk?'check':'x')+'<span>'+(lsOk?'Saved':'Not saved')+'</span>';$('#svd').title=$('#d-st').textContent+(lsOk?' Every change saves by itself.':' Download a backup now.');if(CP)setTimeout(cShow,0);
   $('#d-link').hidden=!canFile;$('#d-link span').textContent=FH?(fperm?'Change data file':'Reconnect data file'):'Link data file';
 }
-function persist(){const sv=$('#svd');sv.classList.remove('pulse');void sv.offsetWidth;sv.classList.add('pulse');ST.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(ST));lsOk=true}catch(e){lsOk=false}if(FH&&fperm){clearTimeout(ftimer);ftimer=setTimeout(writeFile,400)}dataStatus()}
+function persist(){const sv=$('#svd');sv.classList.remove('pulse');void sv.offsetWidth;sv.classList.add('pulse');ST.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(ST));lsOk=true}catch(e){lsOk=false}if(FH&&fperm){clearTimeout(ftimer);ftimer=setTimeout(writeFile,400)}if(CP){clearTimeout(ctimer);ctimer=setTimeout(cloudPut,1200)}dataStatus()}
 async function writeFile(){try{const w=await FH.createWritable();await w.write(JSON.stringify(ST,null,1));await w.close();fstat=''}catch(e){fperm=false;fstat="couldn't write the data file"}dataStatus()}
 async function syncFile(){try{const txt=await(await FH.getFile()).text(),j=txt.trim()?JSON.parse(txt):null;if(j&&j.problems&&j.meta&&(j.savedAt||'')>(ST.savedAt||'')){ST=j;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}emitAll()}else await writeFile()}catch(e){fstat="couldn't read the data file"}dataStatus()}
 db={doc(path){const[c,id]=path.split('/');return{
@@ -1074,6 +1075,15 @@ db.doc('meta/settings').onSnapshot(s=>{S=Object.assign({capWeekday:2,capWeekend:
 db.doc('meta/revision').onSnapshot(s=>{const d=s.exists?s.data():null;R=d&&d.r?Object.assign({},d.r):{};renderSide();renderRev()});
 db.doc('meta/stars').onSnapshot(s=>{const d=s.exists?s.data():null;STARS=d&&d.s?Object.assign({},d.s):{};renderProblems()});
 db.doc('meta/activity').onSnapshot(s=>{const d=s.exists?s.data():null;ACT=d&&d.d?Object.assign({},d.d):{};renderSide()});
+const API='api/progress';
+function cShow(){$('#cl').hidden=!cOn;$('#cl-f').hidden=!!CP;$('#cl-x').hidden=!CP;$('#cl-st').textContent=CP?(cstat||'Synced across your devices.'):'Sync across devices: enter your passphrase once on each device. A device you connect loads the synced progress.';const sv=$('#svd span');if(sv&&CP&&lsOk)sv.textContent=cstat?'Saved here only':'Synced'}
+async function cloud(method,body){const r=await fetch(API,{method,headers:{'x-pass':CP||'','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});if(r.status===401){CP=null;try{localStorage.removeItem('dsa-pass')}catch(e){}cstat='';cShow();throw new Error('Wrong passphrase')}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function cloudPut(){if(!CP)return;try{await cloud('PUT',{data:ST});cstat=''}catch(e){cstat="couldn't reach sync, saved on this device"}cShow()}
+async function cloudPull(first){if(!CP)return;try{const j=await cloud('GET');const rd=j&&j.data;if(rd&&rd.problems&&rd.meta&&(first||(rd.savedAt||'')>(ST.savedAt||''))){ST=rd;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}emitAll();dataStatus()}else if(!rd||(ST.savedAt||'')>(rd.savedAt||''))await cloudPut();cstat=''}catch(e){cstat=e.message==='Wrong passphrase'?'':"couldn't reach sync, saved on this device"}cShow()}
+$('#cl-f').addEventListener('submit',async e=>{e.preventDefault();const p=$('#cl-p').value.trim();if(!p)return;CP=p;try{localStorage.setItem('dsa-pass',p)}catch(_){}$('#cl-p').value='';await cloudPull(true);if(!CP)$('#cl-st').textContent='Wrong passphrase. Try again.'});
+$('#cl-x').addEventListener('click',()=>{CP=null;try{localStorage.removeItem('dsa-pass')}catch(e){}cShow();dataStatus()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull()});
+if(location.protocol.startsWith('http'))fetch(API,{headers:{'x-pass':''},cache:'no-store'}).then(r=>{cOn=r.status===401||r.status===200;cShow();if(cOn&&CP)cloudPull()}).catch(()=>{});
 dataStatus();
 if(canFile)idb('readonly',st=>st.get('file')).then(async h=>{if(!h)return;FH=h;try{fperm=(await h.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fperm=false}if(fperm)await syncFile();dataStatus()}).catch(()=>{});
 }
