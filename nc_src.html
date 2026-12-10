@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAANG DSA Tracker</title>
+<script>try{const t=localStorage.getItem('dsa-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice tool, modelled on the NeetCode 250 practice page
+   IDEA NeetCode's practice page: menu on the left, problem lists in topic accordions, progress and streak on the right
+   PICTURE the topic accordions with progress bars, beside the solved gauge and the streak calendar
+   COLOUR NeetCode's own: near-black ground, charcoal cards, white ink, emerald, amber and red difficulty, indigo actions, rose dot; a light theme to match
+   TYPE Geist 700 for titles, Geist for text, Geist Mono for counts, dates and difficulty
+   LAYOUT laptop: menu, content, progress column; 720px: tabs in the top bar, progress below; phone: stacked */
+:root{color-scheme:dark;--bg:#1d1c1e;--card:#262527;--soft:#2f3136;--hover:#2b2a2d;--line:rgba(57,57,57,.75);--line2:#3a393d;--ink:#f4f4f4;--mute:#b7b7b7;--faint:#8b8b90;--chip:#2f3136;--chipink:#cecece;--accent:#615fff;--rose:#ff2056;--easy:rgba(0,188,125,.8);--med:rgba(254,154,0,.8);--hard:rgba(251,44,54,.8);--star:#ffb900;--done:#00bc7d;--before:rgba(0,188,125,.42);--own:#2dd4bf;--track:#3a393d;--code:#1a191b;--shadow:0 16px 48px rgba(0,0,0,.5)}
+[data-theme=light]{color-scheme:light;--bg:#fff;--card:#f5f5f6;--soft:#eaecef;--hover:#eff0f2;--line:rgba(217,219,223,.85);--line2:#d9dbdf;--ink:#111827;--mute:#5d6371;--faint:#8a909b;--chip:#e9ebef;--chipink:#485062;--before:rgba(0,188,125,.38);--own:#0d9488;--track:#e3e5e8;--code:#fbfbfc;--shadow:0 16px 48px rgba(17,24,39,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:14px/1.5 Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.mono,.cnt,.dif,.pl,.num,.lv,.cal,#cd{font-family:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:inherit;text-decoration:none}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none}
+.top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:16px;height:56px;padding:0 max(2vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.tnav{display:none;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tnav::-webkit-scrollbar{display:none}
+.tnav a{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;color:var(--mute);white-space:nowrap}
+.tnav a:hover{color:var(--ink)}
+.tnav a[aria-current=page]{background:var(--soft);color:var(--ink)}
+.trr{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ib{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;position:relative}
+.ib:hover,.ib[aria-expanded=true]{background:var(--soft)}
+.ib.on::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.ib.sm{width:28px;height:28px;border:0}
+.ib:disabled{opacity:.35;cursor:default;background:transparent}
+.svd{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.svd svg{width:14px;height:14px;color:var(--done)}
+.svd.bad,.svd.bad svg{color:var(--hard)}
+.svd.pulse{animation:svp 1.2s ease}
+@keyframes svp{0%,30%{color:var(--ink)}100%{color:var(--mute)}}
+.pro{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.pro:hover{filter:brightness(1.1)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr) 300px;gap:24px;max-width:1520px;margin:0 auto;padding:24px max(2vw,16px) 56px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.menu,.side{position:sticky;top:80px}
+.menu{padding:12px}
+.mh{text-align:center;font-weight:600;padding:4px 0 12px}
+.mg{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-top:4px;border-radius:8px;font-weight:500}
+.mg .cv{margin-left:auto;color:var(--mute);width:14px;height:14px}
+.mi{display:block;margin:2px 0 2px 26px;padding:6px 10px;border-radius:6px;color:var(--mute);font-size:13.5px}
+.mi:hover{color:var(--ink);background:var(--hover)}
+.mi[aria-current=page]{background:var(--soft);color:var(--ink);font-weight:500}
+.side{display:grid;gap:16px}
+.side .card{padding:16px}
+.ch{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:14px}
+.ch svg{color:var(--rose)}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) 118px;align-items:center;gap:6px}
+.lv{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:22px;row-gap:10px;font-size:12px}
+.lv .mono{color:var(--mute)}
+.gauge{display:block;width:118px;height:118px}
+.g1{fill:var(--ink);font:700 26px Geist,sans-serif}
+.g2{fill:var(--mute);font:500 10.5px 'Geist Mono',monospace}
+.cal-h{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.cal-s{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 8px}
+.cal-s b{font-weight:600}
+#cd{font-size:11.5px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;text-align:center;font-size:12px}
+.cal .w{font-size:10.5px;color:var(--faint);padding:2px 0 4px}
+.cal .d{display:grid;place-items:center;width:30px;height:30px;margin:auto;border-radius:50%;color:var(--mute)}
+.cal .d.fut{color:var(--faint)}
+.cal .d.act{background:color-mix(in srgb,var(--done) 30%,transparent);color:var(--ink)}
+.cal .d.now{box-shadow:inset 0 0 0 2px var(--accent);color:var(--ink);font-weight:600}
+.streak{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--ink) 2%,transparent)}
+.sk>span{font-size:11px;color:var(--mute)}
+.sk b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-top:2px;white-space:nowrap}
+.fl{color:#ff6900}
+.tro{color:var(--star)}
+.note{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11.5px;color:var(--mute)}
+.note svg{width:13px;height:13px}
+.dst{font-size:13px;color:var(--mute);margin:0 0 10px}
+.dacts{display:flex;flex-wrap:wrap;gap:6px}
+#msg{margin:0 0 12px;color:var(--mute);font-size:13px}
+#msg:empty{display:none}
+.view{display:none}
+.view.on{display:block}
+.hcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding:28px 32px;margin-bottom:20px}
+.ht{font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.04em;margin:0 0 10px}
+.ht .dot{color:var(--rose)}
+.hdesc{color:var(--mute);margin:0;max-width:36em;line-height:1.6}
+.hcard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:12px}
+.st{border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2%,transparent);border-radius:10px;padding:10px 14px}
+.sl{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.02em;color:var(--mute);text-transform:uppercase}
+.sl svg{width:13px;height:13px}
+.sl .ok{color:var(--done)}
+.sl .sy{color:var(--star)}
+.st b{display:block;font-size:20px;font-weight:600;margin-top:2px;white-space:nowrap}
+.st b small{font-size:13px;color:var(--mute);font-weight:500}
+.lists{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:20px}
+.lp{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer;font-weight:500}
+.lp:hover{color:var(--ink)}
+.lp.on{background:var(--bg);color:var(--ink);border-color:var(--line2)}
+.lp .cnt{background:var(--chip);color:var(--chipink);border-radius:8px;padding:0 6px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--card);width:min(320px,100%);color:var(--mute)}
+.search input{border:0;background:transparent;outline:0;width:100%;padding:0;font-size:14px;color:var(--ink)}
+.search:focus-within{border-color:var(--accent)}
+.ibs{margin-left:auto;display:flex;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:2px 0;cursor:pointer;color:var(--ink);font-size:14px}
+.chip span{font-family:'Geist Mono',monospace;font-size:12px;background:var(--chip);color:var(--chipink);border-radius:8px;padding:1px 7px}
+.chip:hover{color:var(--accent)}
+.chip.on{color:var(--accent);font-weight:500}
+.chip.on span{background:var(--accent);color:#fff}
+.xp{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}
+.xp:hover{color:var(--ink)}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.ah{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(80px,250px);gap:12px;align-items:center;width:100%;padding:14px 18px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.ah:hover{background:var(--hover)}
+.ah.static{display:flex;justify-content:space-between;cursor:default}
+.ah.static:hover{background:transparent}
+.htx{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.chev{color:var(--mute);transition:transform .15s}
+.acc.open>.ah .chev{transform:rotate(90deg)}
+.cnt{font-size:11px;color:var(--mute);white-space:nowrap}
+.pbar{display:flex;height:7px;border-radius:4px;background:var(--track);overflow:hidden}
+.pbar i{display:block;height:100%}
+.pbar i.b{background:var(--before)}
+.pbar i.d{background:var(--done)}
+.ab{border-top:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:64px 52px minmax(0,1fr) 100px 170px 92px;align-items:center;min-height:48px;padding:0 12px 0 0;border-top:1px solid var(--line)}
+.pr.fl{grid-template-columns:64px 52px minmax(0,1fr) 150px 100px 170px 92px}
+.pr.hd,.rr.hd{min-height:40px;border-top:0;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+.hd button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.hd button:hover{color:var(--ink)}
+.hd .srt{width:12px;height:12px}
+.c{justify-self:center}
+.pr:not(.hd):hover,.rr:not(.hd):hover,.trow:hover{background:var(--hover)}
+.pr.flash{animation:flash 1.8s ease}
+@keyframes flash{0%,45%{background:color-mix(in srgb,var(--accent) 24%,transparent)}100%{background:transparent}}
+.sbtn{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--faint)}
+button.sbtn{cursor:pointer}
+button.sbtn:hover{background:var(--soft);color:var(--ink)}
+.sbtn svg{width:19px;height:19px}
+.s-today{color:var(--accent)}
+.s-today svg{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.s-today svg,.pr.flash{animation:none}}
+.s-done{color:var(--done)}
+.s-before{color:var(--before)}
+.s-done svg circle,.s-before svg circle{fill:currentColor}
+.s-done svg path,.s-before svg path{stroke:var(--card);stroke-width:2.6}
+.s-own{color:var(--own)}
+.s-due{color:var(--med)}
+.s-bad{color:var(--hard)}
+.star{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--star);cursor:pointer}
+.star svg{width:18px;height:18px}
+.star.on svg{fill:currentColor}
+.star:hover{background:var(--soft)}
+.ttl{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font-weight:500}
+.ttl a:not(.ext):hover{text-decoration:underline}
+.num{font-size:11px;color:var(--faint);min-width:2.8em}
+.ext{display:inline-grid;color:var(--faint)}
+.ext svg{width:14px;height:14px}
+.ext:hover{color:var(--ink)}
+.sub{display:none}
+.sub2{flex-basis:100%;font-size:12px;color:var(--mute);font-weight:400}
+.dif{font-size:11px;font-weight:600}
+.dif.Easy{color:var(--easy)}
+.dif.Medium{color:var(--med)}
+.dif.Hard{color:var(--hard)}
+.pl{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.k-today{color:var(--accent);font-weight:600}
+.k-due{color:var(--med)}
+.k-solved,.k-owned{color:var(--done)}
+.tpc{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:var(--chip);color:var(--chipink);white-space:nowrap;font-weight:400}
+.tpc.x{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
+.sol{display:flex;gap:6px}
+.doc{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.doc svg{width:15px;height:15px}
+.doc:hover{background:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px}
+.btn.tm{font-family:'Geist Mono',monospace;font-size:12px}
+.btn.tm.over{border-color:var(--hard);color:var(--hard)}
+select,input,textarea{background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;font-size:14px;color:var(--ink)}
+.tools select{height:36px}
+.callout{display:flex;gap:10px;align-items:center;padding:12px 16px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.callout svg{color:var(--accent)}
+.trow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px 12px 0;border-top:1px solid var(--line)}
+.ab>.trow:first-child,.ab>.mrow:first-child,.ab>.day:first-child,.ab>.hb:first-child{border-top:0}
+.tl1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tl1 a:not(.ext){font-weight:500}
+.tl1 a:not(.ext):hover{text-decoration:underline}
+.tnote{font-size:13px;color:var(--mute);margin-top:4px}
+.tacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.mrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.mt{font-weight:500}
+.empty{color:var(--mute);margin:0;padding:14px 18px}
+.empty-c{padding:28px;text-align:center}
+.empty-c p{margin:0 0 12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px}
+.setg{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.setg label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.setg input[type=number]{width:6.5em}
+.lab{color:var(--mute);font-size:13px}
+.day{display:grid;grid-template-columns:10.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.dt .mono{font-weight:600}
+.dt small{display:block;color:var(--mute);font-size:12px}
+.day.today .dt .mono{color:var(--accent)}
+.day.off .dt,.day.off .its{opacity:.5}
+.its{display:flex;flex-wrap:wrap;gap:6px}
+.it{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;background:var(--soft);font-size:13px}
+.it .num{min-width:0}
+.dd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.dd.Easy{background:var(--easy)}
+.dd.Medium{background:var(--med)}
+.dd.Hard{background:var(--hard)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+#tbl th{cursor:pointer}
+#tbl th:hover{color:var(--ink)}
+tbody tr:hover{background:var(--hover)}
+td.n{text-align:right;white-space:nowrap;font-family:'Geist Mono',monospace;font-size:12px}
+td input,td select{padding:4px 6px;font-size:13px;width:100%;border-color:transparent;background:transparent}
+td input:hover,td select:hover,td input:focus,td select:focus{border-color:var(--line2);background:var(--bg)}
+td input[type=date]{min-width:9.5em}
+td input.w{min-width:14em}
+td a:hover{text-decoration:underline}
+.add>summary{list-style:none}
+.add>summary::-webkit-details-marker{display:none}
+.add>summary{cursor:pointer}
+.pad{padding:14px 18px}
+.rr{display:grid;grid-template-columns:64px minmax(0,1fr) 100px 110px auto;gap:8px;align-items:center;min-height:50px;padding:4px 14px 4px 0;border-top:1px solid var(--line)}
+.ra{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.more{padding:12px 16px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.cardp{padding:18px 20px;margin-bottom:16px}
+.cardp h2{font-size:16px;font-weight:700;margin:0 0 10px}
+.cardp h3{font-size:14px;font-weight:600;margin:18px 0 8px}
+.ol{margin:0;padding-left:20px;line-height:1.65}
+.ol li{margin-bottom:4px}
+.ol a{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.hb{padding:12px 16px;border-top:1px solid var(--line)}
+.hb p{margin:6px 0 0}
+.hb .k{font-family:'Geist Mono',monospace;font-size:11px;color:var(--mute);margin-right:8px;text-transform:uppercase}
+.foot{margin:24px 0 0;font-size:12px;color:var(--faint)}
+pre{margin:12px 0 0;padding:14px 16px;background:var(--code);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:62vh;font:13px/1.6 'Geist Mono',ui-monospace,monospace}
+.hljs-keyword,.hljs-built_in,.hljs-meta{color:#ff7b72}
+.hljs-string{color:#a5d6ff}
+.hljs-comment{color:#8b949e;font-style:italic}
+.hljs-number,.hljs-literal{color:#79c0ff}
+.hljs-title,.hljs-params{color:#d2a8ff}
+[data-theme=light] .hljs-keyword,[data-theme=light] .hljs-built_in,[data-theme=light] .hljs-meta{color:#cf222e}
+[data-theme=light] .hljs-string{color:#0a3069}
+[data-theme=light] .hljs-comment{color:#6e7781}
+[data-theme=light] .hljs-number,[data-theme=light] .hljs-literal{color:#0550ae}
+[data-theme=light] .hljs-title,[data-theme=light] .hljs-params{color:#8250df}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.dlg{background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.dlg.wide{width:min(880px,100%)}
+.dlg h2{font-size:18px;margin:0 0 14px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dh h2{margin:0}
+.fld{display:grid;gap:6px;margin-bottom:14px;font-size:13px;color:var(--mute)}
+.dlg textarea{min-height:58px;resize:vertical}
+.hl{display:flex;flex-wrap:wrap;gap:6px}
+.hl label{display:flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line2);border-radius:6px;color:var(--ink);cursor:pointer;font-size:13px}
+.hl label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.chk input{width:17px;height:17px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px}
+.pop{position:absolute;z-index:15;display:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);padding:14px;width:min(420px,calc(100vw - 32px))}
+.pop.on{display:block}
+.ptitle{font-size:13px;color:var(--mute)}
+.frow{display:grid;grid-template-columns:7.5em 2em minmax(0,1fr);gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.frow>span:first-child{display:flex;align-items:center;gap:6px;font-weight:500}
+.frow .is{color:var(--mute)}
+.frow select{width:100%;height:32px;padding:0 8px;font-size:13px}
+.pop .acts{display:flex;justify-content:flex-end;margin-top:12px}
+.lg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px;margin-top:8px}
+@media(max-width:1279px){.shell{grid-template-columns:minmax(0,1fr) 280px}.menu{display:none}.tnav{display:flex}}
+@media(max-width:1023px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:900px){.two,.grid2{grid-template-columns:minmax(0,1fr)}.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+.top{flex-wrap:wrap;height:auto;padding:8px 16px;gap:8px}.tnav{order:3;width:100%}
+.shell{padding-top:16px}
+.hcard{grid-template-columns:minmax(0,1fr);padding:22px 20px}.ht{font-size:36px}
+.pr,.pr.fl{grid-template-columns:36px 32px minmax(0,1fr) 58px auto;padding-right:8px}
+.pr .plc,.pr.fl>.tpcol,.pr .ext{display:none}.ttl .num{min-width:0}.sub{display:block;flex-basis:100%;font-size:11px}
+.ah{grid-template-columns:auto minmax(0,1fr) auto 64px;padding:12px 14px}
+.trow{grid-template-columns:40px minmax(0,1fr);padding-right:12px}.tacts{grid-column:2;justify-content:flex-start}
+.rr{grid-template-columns:40px minmax(0,1fr) 56px;padding-right:10px}.rr .plc{display:none}.rr .ra{grid-column:2/-1;justify-content:flex-start;padding-bottom:6px}
+.day{grid-template-columns:minmax(0,1fr) auto}.day .its{grid-column:1/-1;grid-row:2}
+.ibs{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="#today"><i data-i="rocket"></i>DSA Tracker</a>
+<nav class="tnav" aria-label="Sections"><a href="#today"><i data-i="today"></i>Today</a><a href="#problems"><i data-i="code"></i>Problems</a><a href="#schedule"><i data-i="cal"></i>Schedule</a><a href="#sheet"><i data-i="table"></i>Sheet</a><a href="#revision"><i data-i="redo"></i>Revision</a><a href="#handbook"><i data-i="book"></i>Handbook</a><a href="#plan"><i data-i="map"></i>Plan</a><a href="#protocol"><i data-i="checks"></i>Protocol</a></nav>
+<div class="trr"><span class="svd" id="svd" role="status" aria-live="polite"><i data-i="check"></i><span>Saved</span></span><button class="ib" id="theme" type="button" aria-label="Switch theme"></button><button class="pro" id="bk" type="button"><i data-i="download"></i>Backup</button></div>
+</header>
+
+<div class="shell">
+<aside class="menu card" aria-label="Menu">
+<div class="mh">Menu</div>
+<div class="mg"><i data-i="code"></i>Practice<i data-i="down" class="cv"></i></div>
+<a class="mi" href="#today">Today</a><a class="mi" href="#problems">Problems</a><a class="mi" href="#schedule">Schedule</a><a class="mi" href="#sheet">Sheet</a>
+<div class="mg"><i data-i="redo"></i>Review<i data-i="down" class="cv"></i></div>
+<a class="mi" href="#revision">Revision</a><a class="mi" href="#handbook">Handbook</a>
+<div class="mg"><i data-i="map"></i>Plan<i data-i="down" class="cv"></i></div>
+<a class="mi" href="#plan">Weeks</a><a class="mi" href="#protocol">Protocol</a>
+</aside>
+
+<main>
+<p id="msg">Loading your tracker…</p>
+
+<section class="view" id="v-today">
+<div class="hcard card">
+<div><h1 class="ht" id="td-title">Today<span class="dot">.</span></h1><p class="hdesc" id="td-desc"></p>
+<div class="acts"><button class="btn" id="off" type="button">Take today off</button><a class="btn" href="#problems"><i data-i="code"></i>All problems</a></div></div>
+<div class="stats">
+<div class="st"><span class="sl"><i data-i="target"></i>Today</span><b id="k-today">–</b></div>
+<div class="st"><span class="sl"><i data-i="redo"></i>Re-solves due</span><b id="k-due">–</b></div>
+<div class="st"><span class="sl"><i data-i="zap"></i>No-hint rate</span><b id="k-rate">–</b></div>
+<div class="st"><span class="sl"><i data-i="flag"></i>Finish NC250</span><b id="k-fin">–</b></div>
+</div>
+</div>
+<div class="callout"><i data-i="info"></i><span>Stuck? Ask Claude for <b>"L1 hint only"</b>. You get a nudge, never code.</span></div>
+<div class="acc"><div class="ah static"><span class="htx">Today's problems</span><span class="cnt" id="td-cnt"></span></div><div class="ab" id="todayList"></div></div>
+<div class="acc"><div class="ah static"><span class="htx">Re-solves due</span><span class="cnt" id="re-cnt"></span></div><div class="ab" id="reList"></div></div>
+<div class="grid2">
+<div class="acc"><div class="ah static"><span class="htx">Done today</span></div><div class="ab" id="doneList"></div></div>
+<div class="acc"><div class="ah static"><span class="htx" id="next-h">Next</span></div><div class="ab" id="nextList"></div></div>
+</div>
+<div class="acc"><div class="ah static"><span class="htx">This week</span></div><div class="ab" id="week"></div></div>
+</section>
+
+<section class="view" id="v-problems">
+<div class="hcard card">
+<div><h1 class="ht">NeetCode 250<span class="dot">.</span></h1><p class="hdesc" id="pr-desc"></p></div>
+<div class="stats">
+<div class="st"><span class="sl"><i data-i="checkc" class="ok"></i>Solved</span><b id="st-solved">–</b></div>
+<div class="st"><span class="sl"><i data-i="star" class="sy"></i>Starred</span><b id="st-star">0</b></div>
+</div>
+</div>
+<div class="lists" role="group" aria-label="List"><button class="lp on" data-list="nc" type="button"><i data-i="layers"></i>NeetCode 250</button><button class="lp" data-list="ex" type="button"><i data-i="plus"></i>Extras <span class="cnt" id="ex-n">0</span></button></div>
+<div class="tools">
+<label class="search"><i data-i="search"></i><input id="pq" placeholder="Search problems" aria-label="Search problems" autocomplete="off"></label>
+<div class="ibs">
+<button class="ib" id="pfb" type="button" aria-label="Filter" title="Filter" aria-expanded="false"><i data-i="filter"></i></button>
+<button class="ib" id="pvb" type="button" aria-label="Switch view" title="Show list view"><i data-i="table"></i></button>
+<button class="ib" id="prb" type="button" aria-label="Pick one at random" title="Pick one at random"><i data-i="shuffle"></i></button>
+<button class="ib" id="phb" type="button" aria-label="What the icons mean" title="What the icons mean" aria-expanded="false"><i data-i="help"></i></button>
+</div>
+</div>
+<div class="chips" id="pchips"></div>
+<div id="plist"></div>
+</section>
+
+<section class="view" id="v-schedule">
+<div class="hcard card">
+<div><h1 class="ht">Schedule<span class="dot">.</span></h1><p class="hdesc" id="sch-sum"></p></div>
+<div class="setg">
+<label for="capWd">Per weekday<input id="capWd" type="number" min="1" max="6"></label>
+<label for="capWe">Per weekend day<input id="capWe" type="number" min="1" max="8"></label>
+<label for="hw">A Hard counts as<select id="hw"><option value="1">1 problem</option><option value="2">2 problems</option></select></label>
+</div>
+</div>
+<p class="lab" style="margin:0 0 12px">Problems you don't finish move to the next day by themselves. Mark a day off and everything after it shifts by a day.</p>
+<div class="acc"><div class="ab" id="days" style="border-top:0"></div></div>
+</section>
+
+<section class="view" id="v-sheet">
+<div class="hcard card"><div><h1 class="ht">Sheet<span class="dot">.</span></h1><p class="hdesc">Every problem in your plan, editable like a spreadsheet. Click a column name to sort.</p></div></div>
+<div class="tools">
+<label class="search"><i data-i="search"></i><input id="q" placeholder="Search problems" aria-label="Search the sheet" autocomplete="off"></label>
+<select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option>To do</option><option>Solved alone</option><option>Solved with hint</option><option>Owned</option></select>
+<button id="csv" class="btn" type="button"><i data-i="copy"></i><span>Copy as CSV</span></button>
+</div>
+<div class="tbl"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+<details class="acc add" style="margin-top:12px"><summary class="ah static"><span class="htx">Add a problem</span><span class="cnt">Unseen, company-tagged, contest</span></summary>
+<form id="addf" class="setg pad" style="border-top:1px solid var(--line)">
+<label for="a-lc">LC #<input id="a-lc" type="number" min="1" required style="width:6.5em"></label>
+<label for="a-t" style="flex:1 1 16em">Title<input id="a-t" required></label>
+<label for="a-lv">Level<select id="a-lv"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+<label for="a-tp">Topic<input id="a-tp" style="width:10em"></label>
+<label for="a-src">Source<select id="a-src"></select></label>
+<button class="btn pri" type="submit">Add</button>
+</form><p id="a-msg" class="lab" style="margin:0;padding:0 18px 14px"></p>
+</details>
+</section>
+
+<section class="view" id="v-revision">
+<div class="hcard card">
+<div><h1 class="ht">Revision<span class="dot">.</span></h1><p class="hdesc">The 238 you've solved. Re-solve each one from a blank file first, and open your old code only after.</p></div>
+<div class="stats">
+<div class="st"><span class="sl"><i data-i="checkc" class="ok"></i>Re-solved</span><b id="rv-ok">–</b></div>
+<div class="st"><span class="sl"><i data-i="xc"></i>Couldn't</span><b id="rv-bad">–</b></div>
+</div>
+</div>
+<div class="tools">
+<label class="search"><i data-i="search"></i><input id="rq" placeholder="Search problems" aria-label="Search old problems" autocomplete="off"></label>
+<select id="rlv" aria-label="Level"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+<select id="rtp" aria-label="Topic"><option value="">All topics</option></select>
+<select id="rst" aria-label="Review status"><option value="">Any review status</option><option value="none">Not re-solved yet</option><option value="fail">Failed last time</option><option value="ok">Passed</option></select>
+<button id="pick" class="btn pri" type="button"><i data-i="shuffle"></i>Pick 5 at random</button>
+</div>
+<div id="drill"></div>
+<div class="acc"><div id="rlist"></div></div>
+</section>
+
+<section class="view" id="v-handbook">
+<div class="hcard card"><div><h1 class="ht">Handbook<span class="dot">.</span></h1><p class="hdesc">Built from the key rule and trigger you log after each problem, in your own words. Read it before a re-solve, never instead of one.</p></div></div>
+<div class="two">
+<div id="hbook"></div>
+<div>
+<div class="card cardp"><h2>When you're stuck</h2>
+<ol class="ol">
+<li>Sketch the brute force in one line and say its complexity.</li>
+<li>Read the constraints. Up to about 20 items allows exponential search, a few hundred allows O(n²) or O(n³), and 10⁵ or more needs O(n log n) or better.</li>
+<li>Look for the clue in the wording: sorted input, "k-th", "all combinations", "minimum cost", "next greater", "intervals", "dependencies", "prefix".</li>
+<li>Solve a tiny example by hand and watch what you do. That is often the algorithm.</li>
+<li>Find the repeated work in the brute force and ask which data structure removes it.</li>
+<li>Drop a constraint, solve the easier version, then add it back.</li>
+</ol></div>
+<div class="card cardp"><h2>References, for after you've tried</h2>
+<ul class="ol">
+<li><a href="https://nmamano.vercel.app/blog/bctci-free-resources" target="_blank" rel="noopener">Beyond Cracking the Coding Interview: free trigger catalog and problem-solving boosters</a></li>
+<li><a href="https://cses.fi/book/book.pdf" target="_blank" rel="noopener">Competitive Programmer's Handbook (free PDF)</a> for why graph and DP algorithms work</li>
+<li><a href="https://neetcode.io/practice/practice/neetcode250" target="_blank" rel="noopener">NeetCode explanations</a>, only after your attempt</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-plan">
+<div class="hcard card"><div><h1 class="ht">Plan<span class="dot">.</span></h1><p class="hdesc">The weeks give the order of work. Real dates live in Schedule and move with your days off.</p></div></div>
+<div class="tbl"><table><thead><tr><th>Weeks</th><th>Focus</th><th>Load</th><th>Rule</th></tr></thead><tbody>
+<tr><td class="n" style="text-align:left">Daily</td><td>Re-solves due first, then today's new problems</td><td>1.5–2 h on weekdays, 6–8 h at the weekend</td><td>Follow the Protocol on every problem</td></tr>
+<tr><td class="n" style="text-align:left">1–10</td><td>NeetCode 250: the 130 you haven't solved plus 6 redos, in NeetCode's page order, redos inside their own topics</td><td>About 15 a week</td><td>Grouping by topic is fine while a pattern is new</td></tr>
+<tr><td class="n" style="text-align:left">11–12</td><td>Cold audit in Revision: 30–40 of your old problems, especially ones done with help, in random order, from a blank file</td><td>About 20 a week</td><td>"Couldn't" adds the problem to your schedule</td></tr>
+<tr><td class="n" style="text-align:left">13–16</td><td>Unseen and mixed: problems you haven't seen, topic hidden; 2–3 Hards a week; weekly and biweekly contests, then upsolve 1</td><td>12–15 a week</td><td>Contests are timed practice, not a goal</td></tr>
+<tr><td class="n" style="text-align:left">17–18</td><td>Company-tagged problems (Google, Amazon, Meta) on a 45-minute timer, no running code, talking aloud; 1 mock a week; 1 AI-assisted repo drill</td><td>About 12 a week</td><td>Ask your recruiter which interview format your loop uses</td></tr>
+<tr><td class="n" style="text-align:left">19–20</td><td>3–5 mock interviews (2–3 paid at the end); fix your most common failure type; start referrals and applications</td><td>Mocks + re-solves</td><td></td></tr>
+<tr><td class="n" style="text-align:left">If SDE-2</td><td>Add a low- and high-level design (LLD/HLD) track from week 13</td><td></td><td>Confirm the level you're targeting first</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="view" id="v-protocol">
+<div class="hcard card"><div><h1 class="ht">Protocol<span class="dot">.</span></h1><p class="hdesc">How to work every problem, how hints work, and when you're ready.</p></div></div>
+<div class="two">
+<div class="card cardp"><h2>Every problem</h2>
+<ol class="ol">
+<li>Work 2–3 examples by hand. Use the constraints to set the target complexity (0–5 min).</li>
+<li>Write the brute force in plain words, with its complexity (5–10 min).</li>
+<li>Optimize until the time limit: Easy 15, Medium 25, Hard 40 min. Keep going while new ideas keep coming.</li>
+<li>Stuck and repeating the same ideas: go up the hint ladder one level, then 10 more minutes alone.</li>
+<li>Before submitting: dry-run by hand, then check for slicing, pop(0), "in list" and string +=.</li>
+<li>Log the key rule (what stays true each step), why it works, and the trigger in the problem.</li>
+<li>Used L2 or more: close everything, rewrite it from scratch, and do one similar problem alone that week.</li>
+<li>Shortcut ban: no library call that is the problem itself (math.sqrt, a set to remove duplicates, sorted() when sorting is the point).</li>
+</ol></div>
+<div>
+<div class="card cardp"><h2>Hint ladder</h2>
+<ol class="ol" start="0"><li>L0: none.</li><li>L1: a nudge. Ask Claude for "L1 hint only", or use LeetCode's hint.</li><li>L2: the first step of the approach.</li><li>L3: the full idea, no code.</li><li>L4: code. Last resort.</li></ol>
+<h3>Re-solves</h3>
+<p style="margin:0">3, 7 and 21 days after solving: cold, from a blank file, no notes. Passing the 21-day one means you own it.</p></div>
+<div class="card cardp"><h2>Ready when</h2>
+<ul class="ol"><li>You solve an unseen Medium in 25–30 min, talking aloud, without running the code, about 4 times in 5.</li><li>You can write any NeetCode 250 solution from a blank page.</li><li>You solve about half of unseen Hards in 45 min.</li><li>You solve variants with changed constraints (3Sum to 4Sum) without help.</li></ul></div>
+</div>
+</div>
+</section>
+
+<p class="foot">Saved in this browser, and in your data file once you link one (Chrome or Edge). Download a backup now and then. Dates use India time.</p>
+</main>
+
+<aside class="side" aria-label="Progress">
+<div class="card"><div class="ch"><i data-i="chart"></i>NeetCode 250</div><div class="prog"><div class="lv" id="lv"></div><div id="gauge"></div></div></div>
+<div class="card">
+<div class="cal-h"><button class="ib sm" id="cprev" type="button" aria-label="Previous month"><i data-i="left"></i></button><b id="cmon"></b><button class="ib sm" id="cnext" type="button" aria-label="Next month"><i data-i="right"></i></button></div>
+<div class="cal-s"><b id="cday"></b><span id="cd"></span></div>
+<div class="cal" id="cal"></div>
+<div class="streak"><div class="sk"><span>Current Streak</span><b><i data-i="flame" class="fl"></i><span id="s-cur">0 days</span></b></div><div class="sk"><span>Best Streak</span><b><i data-i="trophy" class="tro"></i><span id="s-best">0 days</span></b></div></div>
+<p class="note"><i data-i="info"></i>Solve one problem a day to keep your streak</p>
+</div>
+<div class="card"><div class="ch"><i data-i="cloud"></i>Your data</div><p class="dst" id="d-st">In this browser</p>
+<div class="dacts"><button class="btn" id="d-link" type="button" hidden><i data-i="link"></i><span>Link data file</span></button><button class="btn" id="d-down" type="button"><i data-i="download"></i>Download backup</button><button class="btn" id="d-load" type="button"><i data-i="upload"></i>Restore backup</button></div>
+<input type="file" id="d-file" accept=".json,application/json" hidden></div>
+</aside>
+</div>
+
+<div class="pop" id="fpop" role="dialog" aria-label="Filters">
+<div class="ptitle">Match all of the following filters:</div>
+<div class="frow"><span>Difficulty</span><span class="is">is</span><select id="f-lv" aria-label="Difficulty"><option value="">Any</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+<div class="frow"><span>Status</span><span class="is">is</span><select id="f-st" aria-label="Status"><option value="">Any</option><option value="todo">To do</option><option value="today">On today's list</option><option value="solved">Solved</option><option value="plan">Solved in this plan</option><option value="before">Solved before this plan</option><option value="due">Re-solve due</option><option value="owned">Owned</option></select></div>
+<div class="frow"><span>Topic</span><span class="is">is</span><select id="f-tp" aria-label="Topic"><option value="">Any</option></select></div>
+<div class="frow"><span>Starred</span><span class="is">is</span><select id="f-star" aria-label="Starred"><option value="">Any</option><option value="y">Starred</option><option value="n">Not starred</option></select></div>
+<div class="acts"><button class="btn" id="f-clear" type="button">Clear filters</button></div>
+</div>
+<div class="pop" id="hpop" role="dialog" aria-label="What the icons mean">
+<div class="ptitle">What the icons mean</div>
+<div class="lg" id="legend"></div>
+</div>
+
+<div class="ov" id="ov"><form class="dlg" id="logf">
+<h2 id="lg-h">Log result</h2>
+<div class="fld"><span>Hint used</span><div class="hl" id="lg-hint"></div></div>
+<div class="setg" style="margin:0 0 12px"><label for="lg-min">Minutes<input id="lg-min" type="number" min="0" max="600"></label><label for="lg-date">Solved on<input id="lg-date" type="date"></label></div>
+<label class="chk"><input id="lg-bf" type="checkbox">I wrote the brute force first</label>
+<label class="fld" for="lg-key">Key rule: what stays true each step<textarea id="lg-key"></textarea></label>
+<label class="fld" for="lg-tr">Trigger: what in the problem should have cued it<textarea id="lg-tr"></textarea></label>
+<label class="fld" for="lg-f">What went wrong, if anything<select id="lg-f"></select></label>
+<div class="acts"><button class="btn pri" type="submit">Save</button><button type="button" class="btn" id="lg-x">Cancel</button></div>
+</form></div>
+
+<div class="ov" id="cov"><div class="dlg wide" role="dialog" aria-labelledby="cv-h">
+<div class="dh"><h2 id="cv-h">Your code</h2><button class="ib sm" id="cv-x" type="button" aria-label="Close"><i data-i="x"></i></button></div>
+<select id="cv-sel" aria-label="Version" style="margin-top:12px"></select>
+<pre><code id="cv-code"></code></pre>
+</div></div>
+
+<script type="application/json" id="nc-data">{{NC_DATA}}</script>
+<script type="application/json" id="rev-data">{{REV_DATA}}</script>
+<script type="application/json" id="seed-data">{{SEED_DATA}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Kolkata',GAPS=[3,7,21],LIMIT={Easy:15,Medium:25,Hard:40};
+const HINTS=['L0 none','L1 nudge','L2 first step','L3 full idea','L4 code'];
+const FAILS=['','No idea','Wrong idea','Implementation','Edge case','Shortcut'];
+const SOURCES=['NC250','Redo','Unseen','Company-tagged','Contest','Re-solve audit'];
+const LANG={Python3:'python',Python:'python',MySQL:'sql','C++':'cpp',C:'c',Java:'java'};
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const D=s=>new Date(s+'T00:00:00Z');
+const add=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmt=(s,o)=>s?D(s).toLocaleDateString('en-GB',Object.assign({timeZone:'UTC'},o||{weekday:'short',day:'numeric',month:'short'})):'';
+const short=s=>fmt(s,{day:'numeric',month:'short'});
+const days=(a,b)=>Math.round((D(a)-D(b))/864e5);
+const lcUrl=slug=>'https://leetcode.com/problems/'+encodeURIComponent(slug||'')+'/';
+const ncUrl=s=>'https://neetcode.io/problems/'+encodeURIComponent(s||'');
+const IC={
+rocket:'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+today:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+code:'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+redo:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+map:'<path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.65-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.65 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9L8.1 3.45a2 2 0 0 1 1.8 0z"/><path d="M15 5.76v15M9 3.24v15"/>',
+checks:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+filter:'<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
+shuffle:'<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+checkc:'<circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5"/>',
+xc:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+circle:'<circle cx="12" cy="12" r="9.5"/>',
+crown:'<path d="M2 7l4.5 4L12 4l5.5 7L22 7l-2 12H4z"/>',
+right:'<path d="m9 18 6-6-6-6"/>',left:'<path d="m15 18-6-6 6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m18 15-6-6-6 6"/>',updown:'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',
+copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+};
+const I=(n,c)=>`<svg class="i${c?' '+c:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+$$('i[data-i]').forEach(e=>{e.outerHTML=I(e.dataset.i,e.className)});
+
+let db=null,P=[],PM={},S={capWeekday:2,capWeekend:3,hardWeight:2,breaks:[]},R={},REV=[],REVI={},NCS=[],plan={},loaded=false,sortK='ord',sortD=1,drill=[],tDirty=false,rlim=40,day0=today();
+let STARS={},ACT={},pv='grouped',plist='nc',calM=0,openAcc=null,cvLc=null,logId=null;
+const pf={q:'',lv:'',st:'',tp:'',star:''},psort={k:'',d:1};
+try{const u=JSON.parse(localStorage.getItem('dsa-ui')||'{}');if(u.pv==='list'||u.pv==='grouped')pv=u.pv}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('dsa-ui',JSON.stringify({pv}))}catch(e){}};
+const T={};
+try{Object.assign(T,JSON.parse(localStorage.getItem('dsa-timers')||'{}'))}catch(e){}
+const saveT=()=>{try{localStorage.setItem('dsa-timers',JSON.stringify(T))}catch(e){}};
+const msg=t=>{$('#msg').textContent=t||''};
+const empty=t=>`<p class="empty">${esc(t)}</p>`;
+const status=p=>!p.solvedOn?'To do':(p.stage||0)>=3?'Owned':p.hint===0?'Solved alone':'Solved with hint';
+const due=p=>!p.solvedOn||(p.stage||0)>=3?null:add(p.reBase||p.solvedOn,GAPS[p.stage||0]);
+const cost=p=>p.level==='Hard'?(+S.hardWeight||1):1;
+const byOrd=(a,b)=>(a.ord||0)-(b.ord||0);
+const dif=l=>`<span class="dif ${esc(l)}">${esc(l)}</span>`;
+
+function schedule(){
+  const t=today(),out={},br=new Set(S.breaks||[]);
+  const todo=P.filter(p=>!p.solvedOn).sort(byOrd);
+  const doneT=P.filter(p=>p.solvedOn===t).reduce((n,p)=>n+cost(p),0);
+  let d=t,i=0,g=0;
+  while(i<todo.length&&g++<1500){
+    if(!br.has(d)){
+      const w=D(d).getUTCDay(),cap=Math.max(1,+(w===0||w===6?S.capWeekend:S.capWeekday)||1);
+      let left=cap-(d===t?doneT:0);
+      while(i<todo.length&&left>0){const c=cost(todo[i]);if(c<=left||left===cap){out[todo[i].id]=d;left-=c;i++}else break}
+    }
+    d=add(d,1);
+  }
+  return out;
+}
+const finDate=()=>P.filter(p=>(p.source==='NC250'||p.source==='Redo')&&!p.solvedOn).map(p=>plan[p.id]).filter(Boolean).sort().pop()||'';
+
+const Q={};
+function write(path,fn){Q[path]=(Q[path]||Promise.resolve()).then(fn).catch(e=>msg('Could not save that change ('+(e&&e.code||'error')+'). Try again.'));return Q[path]}
+const upd=(id,data)=>db&&write('problems/'+id,()=>db.doc('problems/'+id).update(data));
+const saveS=()=>db&&write('meta/settings',()=>db.doc('meta/settings').set(JSON.parse(JSON.stringify(S))));
+const saveR=()=>db&&write('meta/revision',()=>db.doc('meta/revision').set({r:JSON.parse(JSON.stringify(R))}));
+const saveStars=()=>db&&write('meta/stars',()=>db.doc('meta/stars').set({s:STARS}));
+const saveAct=()=>db&&write('meta/activity',()=>db.doc('meta/activity').set({d:ACT}));
+function bump(){const t=today();ACT=Object.assign({},ACT,{[t]:(ACT[t]||0)+1});saveAct();renderSide()}
+
+/* problem rows, as on NeetCode's practice page */
+const SOLVEDK=new Set(['before','solved','owned','due']);
+function rowOf(n){
+  const t=today(),d=PM['p'+n.lc],when=d&&!d.solvedOn?plan[d.id]||'':'';
+  let k,txt,sk;
+  if(n.before){k='before';txt='Solved before'+(d&&d.solvedOn?' · redone '+short(d.solvedOn):when?' · redo '+(when===t?'today':short(when)):'');sk='3'+(when||'')}
+  else if(d&&d.solvedOn){const o=(d.stage||0)>=3,du=due(d),dn=!o&&du&&du<=t;k=o?'owned':dn?'due':'solved';txt=(o?'Owned · ':dn?'Re-solve due · ':'Solved ')+short(d.solvedOn)+(d.hint===0?' · no hint':d.hint!=null?' · L'+d.hint:'');sk=(dn?'0':'2')+d.solvedOn}
+  else if(when){k=when===t?'today':'planned';txt=when===t?'Today':fmt(when);sk='1'+when}
+  else{k='todo';txt='Not planned';sk='4'}
+  return{n,d,k,txt,sk,when,redo:!!(n.before&&d&&!d.solvedOn&&when)};
+}
+const MATCH={todo:r=>r.k==='today'||r.k==='planned'||r.k==='todo',today:r=>!!r.when&&r.when===today(),solved:r=>SOLVEDK.has(r.k),plan:r=>r.k==='solved'||r.k==='owned'||r.k==='due',before:r=>r.k==='before',due:r=>r.k==='due',owned:r=>r.k==='owned'};
+const CHIPS=[['todo','To do'],['today','Today'],['solved','Solved'],['plan','Solved in plan'],['due','Re-solve due'],['owned','Owned'],['star','Starred']];
+const LVN={Easy:0,Medium:1,Hard:2};
+function sBtn(r){
+  const d=r.d,tl=esc(r.n.title);
+  if(r.when&&r.when===today()&&d)return`<button class="sbtn s-today" type="button" data-act="log" data-id="${esc(d.id)}" title="On today's list. Click to log your result" aria-label="Log ${tl}">${I('circle')}</button>`;
+  if(r.k==='planned'||r.k==='todo')return d?`<button class="sbtn s-todo" type="button" data-act="log" data-id="${esc(d.id)}" title="To do${r.when?', planned for '+esc(fmt(r.when)):''}. Click to log your result" aria-label="Log ${tl}">${I('circle')}</button>`:`<span class="sbtn s-todo" title="Not in your plan">${I('circle')}</span>`;
+  if(r.redo)return`<button class="sbtn s-before" type="button" data-act="log" data-id="${esc(d.id)}" title="Solved before; redo planned for ${esc(fmt(r.when))}. Click to log the redo" aria-label="Log the redo of ${tl}">${I('checkc')}</button>`;
+  const m={before:['s-before','checkc','Solved before this plan'],solved:['s-done','checkc','Solved in this plan'],owned:['s-own','crown','Owned: passed the 21-day re-solve'],due:['s-due','redo','Re-solve due']}[r.k];
+  return`<span class="sbtn ${m[0]}" title="${m[2]}">${I(m[1])}</span>`;
+}
+function pRow(r,flat){
+  const n=r.n,lc=n.lc,on=!!STARS[lc],link=n.paid?ncUrl(n.nc):lcUrl(n.slug),cls='k-'+r.k+(r.when&&r.when===today()?' k-today':'');
+  return`<div class="pr${flat?' fl':''}" id="r-${esc(lc)}">
+<span class="c">${sBtn(r)}</span>
+<span class="c"><button class="star${on?' on':''}" type="button" data-act="star" data-lc="${esc(lc)}" aria-pressed="${on}" aria-label="${on?'Unstar':'Star'} ${esc(n.title)}">${I('star')}</button></span>
+<span class="ttl"><span class="num">${esc(lc)}</span><a href="${esc(link)}" target="_blank" rel="noopener">${esc(n.title)}</a><a class="ext" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open ${esc(n.title)} on ${n.paid?'NeetCode':'LeetCode'}">${I('ext')}</a><span class="sub pl ${cls}">${esc(r.txt)}</span></span>
+${flat?`<span class="tpcol"><span class="tpc">${esc(n.topic)}</span></span>`:''}
+${dif(n.level)}
+<span class="pl plc ${cls}">${esc(r.txt)}</span>
+<span class="c sol">${n.nc?`<a class="doc" href="${esc(ncUrl(n.nc))}" target="_blank" rel="noopener" title="NeetCode solution and video" aria-label="NeetCode solution for ${esc(n.title)}">${I('doc')}</a>`:''}${REVI[lc]?`<button class="doc" type="button" data-act="code" data-lc="${esc(lc)}" title="Your old code" aria-label="Your old code for ${esc(n.title)}">${I('code')}</button>`:''}</span>
+</div>`;
+}
+const sortB=(k,l)=>`<button type="button" data-act="psort" data-k="${k}">${l}${I(psort.k===k?(psort.d>0?'up':'down'):'updown','srt')}</button>`;
+const pHead=flat=>`<div class="pr hd${flat?' fl':''}"><span class="c">Status</span><span class="c">Star</span><span>${sortB('title','Problem')}</span>${flat?`<span class="tpcol">${sortB('topic','Topic')}</span>`:''}<span>${sortB('level','Difficulty')}</span><span class="plc">${sortB('plan','Plan')}</span><span class="c">Solution</span></div>`;
+function prCmp(a,b){
+  const k=psort.k;if(!k)return 0;let x,y;
+  if(k==='title'){x=a.n.title.toLowerCase();y=b.n.title.toLowerCase()}else if(k==='level'){x=LVN[a.n.level];y=LVN[b.n.level]}else if(k==='topic'){x=a.n.topic;y=b.n.topic}else{x=a.sk;y=b.sk}
+  return(x>y?1:x<y?-1:0)*psort.d;
+}
+function extras(){const ncs=new Set(NCS.map(n=>n.lc));return P.filter(p=>!ncs.has(p.lc)).sort(byOrd).map(p=>({lc:p.lc,title:p.title,slug:p.slug,nc:p.nc,level:p.level,topic:p.topic||'Other',before:false,paid:false}))}
+function prData(){
+  const base=(plist==='ex'?extras():NCS).map(rowOf),q=pf.q.trim().toLowerCase();
+  const rows=base.filter(r=>(!q||(r.n.lc+' '+r.n.title+' '+r.n.topic).toLowerCase().includes(q))&&(!pf.lv||r.n.level===pf.lv)&&(!pf.tp||r.n.topic===pf.tp)&&(!pf.st||MATCH[pf.st](r))&&(!pf.star||(pf.star==='y'?!!STARS[r.n.lc]:!STARS[r.n.lc])));
+  return{base,rows,active:!!(q||pf.lv||pf.st||pf.tp||pf.star)};
+}
+function renderProblems(){
+  if(!NCS.length)return;
+  const t=today(),all=NCS.map(rowOf),solved=all.filter(r=>SOLVEDK.has(r.k)).length,left=all.length-solved,redo=P.filter(p=>p.source==='Redo'&&!p.solvedOn).length,fin=finDate();
+  $('#st-solved').innerHTML=`${solved}<small>/${all.length}</small>`;
+  $('#st-star').textContent=Object.keys(STARS).filter(k=>STARS[k]).length;
+  $('#pr-desc').textContent=`Your NeetCode 250, with your plan on it. ${left} left${redo?' plus '+redo+' redos':''}, in NeetCode 250 order.${fin?' At your current pace you finish on '+fmt(fin,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'.':''}`;
+  $('#ex-n').textContent=extras().length;
+  $$('.lp').forEach(b=>b.classList.toggle('on',b.dataset.list===plist));
+  const {base,rows,active}=prData(),cnt=k=>k==='star'?base.filter(r=>STARS[r.n.lc]).length:base.filter(MATCH[k]).length;
+  const topics=[...new Set(base.map(r=>r.n.topic))];
+  if(openAcc===null&&P.length)openAcc=new Set(base.filter(r=>r.when===t).map(r=>r.n.topic));
+  const oa=openAcc||new Set(),allOpen=topics.length&&topics.every(k=>oa.has(k));
+  $('#pchips').innerHTML=CHIPS.map(([k,l])=>{const on=k==='star'?pf.star==='y':pf.st===k;return`<button class="chip${on?' on':''}" type="button" data-act="chip" data-k="${k}" aria-pressed="${on}">${l}<span>${cnt(k)}</span></button>`}).join('')+(pv==='grouped'&&!active?`<button class="xp" type="button" data-act="xpall">${allOpen?'Collapse':'Expand'}${I(allOpen?'up':'down')}</button>`:'');
+  $('#pfb').classList.toggle('on',!!(pf.lv||pf.st||pf.tp||pf.star));
+  $('#pvb').innerHTML=I(pv==='grouped'?'table':'layers');$('#pvb').title=pv==='grouped'?'Show list view':'Show grouped view';
+  if(!rows.length){$('#plist').innerHTML=`<div class="card empty-c"><p>No problems match.</p><button class="btn" type="button" data-act="fclear">Clear search and filters</button></div>`;return}
+  if(pv==='list'){$('#plist').innerHTML=`<div class="acc"><div>${pHead(true)}${rows.slice().sort(prCmp).map(r=>pRow(r,true)).join('')}</div></div>`;return}
+  const by={};base.forEach(r=>{(by[r.n.topic]=by[r.n.topic]||{all:[],rows:[]}).all.push(r)});rows.forEach(r=>by[r.n.topic].rows.push(r));
+  $('#plist').innerHTML=topics.filter(k=>!active||by[k].rows.length).map(k=>{
+    const g=by[k],tot=g.all.length,b=g.all.filter(r=>r.k==='before').length,dn=g.all.filter(r=>MATCH.plan(r)).length,open=active||oa.has(k);
+    return`<div class="acc${open?' open':''}"><button class="ah" type="button" data-act="acc" data-k="${esc(k)}" aria-expanded="${open}">${I('right','chev')}<span class="htx">${esc(k)}</span><span class="cnt">${active?g.rows.length+' shown · ':''}${b+dn}/${tot}</span><span class="pbar" aria-hidden="true"><i class="b" style="width:${100*b/tot}%"></i><i class="d" style="width:${100*dn/tot}%"></i></span></button>${open?`<div class="ab">${pHead(false)}${g.rows.slice().sort(prCmp).map(r=>pRow(r,false)).join('')}</div>`:''}</div>`;
+  }).join('');
+}
+
+/* right-hand column: solved gauge, streak calendar */
+function gauge(parts,total,solved){
+  const r=46,C=2*Math.PI*r,A=C*.75;let off=0;
+  const seg=parts.map(([v,c])=>{const L=total?A*v/total:0,s=L>.5?`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(135 60 60)"/>`:'';off+=L;return s}).join('');
+  return`<svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="${solved} of ${total} solved"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${A.toFixed(2)} ${C.toFixed(2)}" transform="rotate(135 60 60)"/>${seg}<text x="60" y="63" text-anchor="middle" class="g1">${solved}</text><text x="60" y="79" text-anchor="middle" class="g2">/${total}</text><text x="60" y="92" text-anchor="middle" class="g2">Solved</text></svg>`;
+}
+function actDays(){const s=new Set(Object.keys(ACT).filter(k=>ACT[k]>0));P.forEach(p=>{if(p.solvedOn)s.add(p.solvedOn)});Object.values(R).forEach(x=>{if(x&&x.ok&&x.d)s.add(x.d)});return s}
+function streaks(set){
+  const t=today();let cur=0,d=set.has(t)?t:add(t,-1);
+  while(set.has(d)){cur++;d=add(d,-1)}
+  let best=0,run=0,prev='';for(const x of [...set].sort()){run=prev&&add(prev,1)===x?run+1:1;best=Math.max(best,run);prev=x}
+  return[cur,Math.max(best,cur)];
+}
+function renderCal(){
+  const t=today(),first=new Date(Date.UTC(+t.slice(0,4),+t.slice(5,7)-1+calM,1)),Y=first.getUTCFullYear(),M=first.getUTCMonth(),dim=new Date(Date.UTC(Y,M+1,0)).getUTCDate(),act=actDays();
+  $('#cmon').textContent=first.toLocaleDateString('en-GB',{timeZone:'UTC',month:'long',year:'numeric'});
+  $('#cnext').disabled=calM>=0;
+  $('#cday').textContent='Day '+(+t.slice(8));
+  let h=['S','M','T','W','T','F','S'].map(w=>`<span class="w">${w}</span>`).join('')+'<span></span>'.repeat(first.getUTCDay());
+  for(let i=1;i<=dim;i++){const ds=`${Y}-${String(M+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`,a=act.has(ds);h+=`<span class="d${a?' act':''}${ds===t?' now':''}${ds>t?' fut':''}" title="${esc(fmt(ds))}${a?', practised':''}">${i}</span>`}
+  $('#cal').innerHTML=h;
+  const[cur,best]=streaks(act);
+  $('#s-cur').textContent=cur+(cur===1?' day':' days');$('#s-best').textContent=best+(best===1?' day':' days');
+}
+function renderSide(){
+  if(NCS.length){
+    const lv={Easy:[0,0],Medium:[0,0],Hard:[0,0]};let s=0;
+    NCS.forEach(n=>{const x=lv[n.level];if(!x)return;x[1]++;if(SOLVEDK.has(rowOf(n).k)){x[0]++;s++}});
+    $('#lv').innerHTML=['Easy','Medium','Hard'].map(k=>`${dif(k)}<span class="mono">${lv[k][0]}/${lv[k][1]}</span>`).join('');
+    $('#gauge').innerHTML=gauge([[lv.Easy[0],'var(--easy)'],[lv.Medium[0],'var(--med)'],[lv.Hard[0],'var(--hard)']],NCS.length,s);
+  }
+  renderCal();
+}
+
+/* Today */
+function tRow(p){
+  const lim=LIMIT[p.level]||25,run=T[p.id],link=lcUrl(p.slug);
+  return`<div class="trow"><span class="c"><button class="sbtn s-today" type="button" data-act="log" data-id="${esc(p.id)}" title="Log your result" aria-label="Log ${esc(p.title)}">${I('circle')}</button></span>
+<div><div class="tl1"><span class="num">${esc(p.lc)}</span><a href="${esc(link)}" target="_blank" rel="noopener">${esc(p.title)}</a><a class="ext" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open on LeetCode">${I('ext')}</a>${dif(p.level)}<span class="tpc">${esc(p.topic||'')}</span>${p.source&&p.source!=='NC250'?`<span class="tpc x">${esc(p.source)}</span>`:''}</div>${p.note?`<div class="tnote">${esc(p.note)}</div>`:''}</div>
+<div class="tacts"><button class="btn tm" type="button" data-act="timer" data-id="${esc(p.id)}" data-lim="${lim}">${I('clock')}<span>${run?'…':'Start '+lim+' min'}</span></button>${run?`<button class="btn" type="button" data-act="stop" data-id="${esc(p.id)}">Reset</button>`:''}<button class="btn pri" type="button" data-act="log" data-id="${esc(p.id)}">Log result</button>${p.nc?`<a class="doc" href="${esc(ncUrl(p.nc))}" target="_blank" rel="noopener" title="NeetCode solution and video" aria-label="NeetCode solution for ${esc(p.title)}">${I('doc')}</a>`:''}</div></div>`;
+}
+function reRow(p){
+  const t=today(),late=days(t,due(p)),link=lcUrl(p.slug);
+  return`<div class="trow"><span class="c"><span class="sbtn s-due" title="Re-solve due">${I('redo')}</span></span>
+<div><div class="tl1"><span class="num">${esc(p.lc)}</span><a href="${esc(link)}" target="_blank" rel="noopener">${esc(p.title)}</a>${dif(p.level)}</div><div class="tnote">${GAPS[p.stage||0]}-day re-solve · ${late?late+(late>1?' days':' day')+' late':'due today'} · blank file, no notes</div></div>
+<div class="tacts"><button class="btn pri" type="button" data-act="pass" data-id="${esc(p.id)}">${I('check')}Re-solved cold</button><button class="btn" type="button" data-act="fail" data-id="${esc(p.id)}">${I('x')}Couldn't</button></div></div>`;
+}
+const mRow=p=>`<div class="mrow"><span class="num">${esc(p.lc)}</span><span class="mt">${esc(p.title)}</span>${dif(p.level)}${p.solvedOn?`<span class="tpc">${esc(HINTS[p.hint]||'')}</span>${p.minutes!=null?`<span class="pl">${esc(p.minutes)} min</span>`:''}`:''}</div>`;
+function renderToday(){
+  const t=today(),off=(S.breaks||[]).includes(t),fin=finDate();
+  const list=P.filter(p=>plan[p.id]===t).sort(byOrd),done=P.filter(p=>p.solvedOn===t),re=P.filter(p=>{const d=due(p);return d&&d<=t}).sort((a,b)=>due(a)<due(b)?-1:1);
+  $('#td-title').innerHTML=esc(D(t).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long'}))+'<span class="dot">.</span>';
+  $('#td-desc').textContent=fmt(t,{day:'numeric',month:'long',year:'numeric'})+'. '+(!P.length?'Loading your plan…':off?'Day off: everything has moved forward a day.':`${list.length} new ${list.length===1?'problem':'problems'} and ${re.length} ${re.length===1?'re-solve':'re-solves'} today.`)+(fin?` NeetCode 250 done by ${fmt(fin,{day:'numeric',month:'short',year:'numeric'})}.`:'');
+  $('#off').textContent=off?'Undo day off':'Take today off';
+  $('#k-today').innerHTML=`${done.length}<small>/${done.length+list.length} done</small>`;
+  $('#k-due').textContent=re.length;
+  const sol=P.filter(p=>p.solvedOn);$('#k-rate').textContent=sol.length?Math.round(100*sol.filter(p=>p.hint===0).length/sol.length)+'%':'–';
+  $('#k-fin').textContent=fin?short(fin):P.length?'Done':'–';
+  $('#td-cnt').textContent=list.length?list.length+(list.length===1?' problem':' problems'):'';
+  $('#todayList').innerHTML=!P.length?empty('Waiting for your data…'):off?empty('Day off. Everything has moved forward a day.'):list.length?list.map(tRow).join(''):empty('Nothing left for today.');
+  $('#doneList').innerHTML=done.length?done.map(mRow).join(''):empty('None yet.');
+  const nd=Object.values(plan).filter(d=>d>t).sort()[0];
+  $('#next-h').textContent=nd?'Next · '+fmt(nd):'Next';
+  $('#nextList').innerHTML=nd?P.filter(p=>plan[p.id]===nd).sort(byOrd).map(mRow).join(''):empty('Nothing else scheduled.');
+  const nx=P.map(due).filter(d=>d&&d>t).sort()[0];
+  $('#re-cnt').textContent=re.length?re.length+' due':'';
+  $('#reList').innerHTML=re.length?re.map(reRow).join(''):empty('Nothing due.'+(nx?' Next one '+fmt(nx)+'.':''));
+}
+function renderWeek(){
+  const t=today(),ws=add(t,-((D(t).getUTCDay()+6)%7));
+  const w=P.filter(p=>p.solvedOn&&p.solvedOn>=ws&&p.solvedOn<=t);
+  const mins=w.reduce((n,p)=>n+(+p.minutes||0),0),nh=w.filter(p=>p.hint===0).length,fc={};
+  w.forEach(p=>{if(p.failure)fc[p.failure]=(fc[p.failure]||0)+1});
+  const top=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0];
+  $('#week').innerHTML='<div class="wk">'+[['Solved since Monday',w.length],['Without hints',w.length?Math.round(100*nh/w.length)+'%':'–'],['Time logged',Math.round(mins/6)/10+' h'],['Most common slip',top?top[0]:'–']].map(([l,v])=>`<div class="st"><span class="sl">${l}</span><b>${esc(v)}</b></div>`).join('')+'</div>';
+}
+
+/* Schedule */
+function renderSchedule(){
+  const t=today(),br=new Set(S.breaks||[]),by={};
+  for(const p of P){const x=plan[p.id];if(x)(by[x]=by[x]||[]).push(p)}
+  const last=Object.keys(by).sort().pop()||t;
+  let h='',d=t,g=0;
+  while(d<=last&&g++<500){
+    const off=br.has(d),its=(by[d]||[]).sort(byOrd);
+    h+=`<div class="day${off?' off':''}${d===t?' today':''}"><div class="dt"><span class="mono">${esc(fmt(d))}</span><small>${d===t?'Today':off?'Day off':its.length+(its.length===1?' problem':' problems')}</small></div><div class="its">${its.map(p=>`<span class="it"><i class="dd ${esc(p.level)}"></i><span class="num">${esc(p.lc)}</span>${esc(p.title)}</span>`).join('')}</div><button class="btn" type="button" data-act="day" data-d="${d}">${off?'Undo day off':'Day off'}</button></div>`;
+    d=add(d,1);
+  }
+  $('#days').innerHTML=P.length?h:empty('Waiting for your data…');
+  const left=P.filter(p=>!p.solvedOn).length;
+  $('#sch-sum').textContent=!P.length?'':left?`${left} problems left. The last one is on ${fmt(last,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}.`:'All done.';
+  $('#capWd').value=S.capWeekday;$('#capWe').value=S.capWeekend;$('#hw').value=String(S.hardWeight);
+}
+
+/* Sheet */
+const COLS=[['lc','LC'],['title','Problem'],['level','Level'],['topic','Topic'],['planned','Planned'],['status','Status'],['hint','Hint'],['solvedOn','Solved on'],['minutes','Min'],['next','Next re-solve'],['key','Key rule'],['trigger','Trigger'],['failure','What went wrong'],['source','Source'],['note','Note'],['x','']];
+const val=(p,k)=>k==='planned'?(p.solvedOn?'':plan[p.id]||''):k==='status'?status(p):k==='next'?(due(p)||''):p[k];
+function renderTable(){
+  const tb=$('#tbl');
+  if(tb.contains(document.activeElement)){tDirty=true;return}
+  tDirty=false;
+  tb.tHead.innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${esc(l)}${sortK===k?(sortD>0?' ↑':' ↓'):''}</th>`).join('')+'</tr>';
+  const q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value,blank=v=>v==null||v===''?1:0;
+  const rows=P.filter(p=>(!q||(p.lc+' '+p.title+' '+(p.topic||'')).toLowerCase().includes(q))&&(!fs||status(p)===fs)).sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return blank(x)-blank(y)||(x>y?1:x<y?-1:0)*sortD});
+  tb.tBodies[0].innerHTML=rows.map(p=>{const id=esc(p.id);return`<tr><td class="n">${esc(p.lc)}</td><td style="min-width:14em"><a href="${esc(lcUrl(p.slug))}" target="_blank" rel="noopener">${esc(p.title)}</a></td><td>${dif(p.level)}</td><td><span class="tpc">${esc(p.topic||'')}</span></td><td class="n">${esc(short(val(p,'planned')))}</td><td style="white-space:nowrap">${esc(status(p))}</td>
+<td><select data-id="${id}" data-f="hint" aria-label="Hint used"><option value=""></option>${HINTS.map((h,i)=>`<option value="${i}"${p.hint===i?' selected':''}>${h}</option>`).join('')}</select></td>
+<td><input type="date" data-id="${id}" data-f="solvedOn" value="${esc(p.solvedOn||'')}" aria-label="Solved on"></td>
+<td><input type="number" min="0" data-id="${id}" data-f="minutes" value="${esc(p.minutes??'')}" style="width:5em" aria-label="Minutes"></td>
+<td class="n">${esc(short(due(p)))}</td>
+<td><input class="w" data-id="${id}" data-f="key" value="${esc(p.key||'')}" aria-label="Key rule"></td>
+<td><input class="w" data-id="${id}" data-f="trigger" value="${esc(p.trigger||'')}" aria-label="Trigger"></td>
+<td><select data-id="${id}" data-f="failure" aria-label="What went wrong">${FAILS.map(f=>`<option${(p.failure||'')===f?' selected':''}>${f}</option>`).join('')}</select></td>
+<td style="white-space:nowrap">${esc(p.source||'')}</td><td style="min-width:14em">${esc(p.note||'')}</td>
+<td>${p.solvedOn?`<button class="btn sm" type="button" data-act="reset" data-id="${id}">Reset</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="${COLS.length}" class="empty">${P.length?'No problems match.':'Waiting for your data…'}</td></tr>`;
+}
+
+/* Handbook */
+function renderHandbook(){
+  const by={};P.filter(p=>(p.key||'').trim()||(p.trigger||'').trim()).sort(byOrd).forEach(p=>{const k=p.topic||'Other';(by[k]=by[k]||[]).push(p)});
+  const ks=Object.keys(by).sort();
+  $('#hbook').innerHTML=ks.length?ks.map(k=>`<div class="acc"><div class="ah static"><span class="htx">${esc(k)}</span><span class="cnt">${by[k].length}</span></div><div class="ab">${by[k].map(p=>`<div class="hb"><div class="tl1"><span class="num">${esc(p.lc)}</span><b>${esc(p.title)}</b>${dif(p.level)}</div>${p.key?`<p><span class="k">Key rule</span>${esc(p.key)}</p>`:''}${p.trigger?`<p><span class="k">Trigger</span>${esc(p.trigger)}</p>`:''}</div>`).join('')}</div></div>`).join(''):'<div class="card empty-c"><p>Empty for now. Each time you log a result with a key rule and trigger, it lands here under its topic.</p></div>';
+}
+
+/* Revision */
+const rHead='<div class="rr hd"><span class="c">Status</span><span>Problem</span><span>Difficulty</span><span class="plc">Last solved</span><span class="ra">Actions</span></div>';
+function rRow(r){
+  if(!r)return'';const x=R[r.lc],link=lcUrl(r.slug);
+  const st=x?(x.ok?`<span class="sbtn s-done" title="Re-solved ${esc(short(x.d))}">${I('checkc')}</span>`:`<span class="sbtn s-bad" title="Couldn't on ${esc(short(x.d))}">${I('xc')}</span>`):`<span class="sbtn s-todo" title="Not re-solved yet">${I('circle')}</span>`;
+  return`<div class="rr"><span class="c">${st}</span><span class="ttl"><span class="num">${esc(r.lc)}</span><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.title)}</a><a class="ext" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} on LeetCode">${I('ext')}</a><span class="sub2">${esc(r.topics.slice(0,3).join(' · '))}${x?' · '+(x.ok?'re-solved ':"couldn't ")+esc(short(x.d)):''}</span></span>${dif(r.level)}<span class="pl plc">${esc(fmt(r.last,{day:'numeric',month:'short',year:'numeric'}))}</span><span class="ra"><button class="doc" type="button" data-act="code" data-lc="${esc(r.lc)}" title="Show my solution" aria-label="Show my solution for ${esc(r.title)}">${I('code')}</button><button class="btn sm" type="button" data-act="rok" data-lc="${esc(r.lc)}">${I('check')}Re-solved</button><button class="btn sm" type="button" data-act="rfail" data-lc="${esc(r.lc)}">${I('x')}Couldn't</button></span></div>`;
+}
+function renderRev(){
+  if(!REV.length)return;
+  const q=$('#rq').value.trim().toLowerCase(),lv=$('#rlv').value,tp=$('#rtp').value,st=$('#rst').value;
+  const rs=REV.filter(r=>{const x=R[r.lc];return(!q||(r.lc+' '+r.title).toLowerCase().includes(q))&&(!lv||r.level===lv)&&(!tp||r.topics.includes(tp))&&(!st||(st==='none'?!x:st==='fail'?x&&!x.ok:x&&x.ok))});
+  const vals=Object.values(R);$('#rv-ok').innerHTML=`${vals.filter(x=>x&&x.ok).length}<small>/${REV.length}</small>`;$('#rv-bad').textContent=vals.filter(x=>x&&!x.ok).length;
+  $('#drill').innerHTML=drill.length?`<div class="acc"><div class="ah static"><span class="htx">Your 5 for this session</span><button class="btn sm" type="button" data-act="drillx">Clear</button></div><div class="ab">${rHead}${drill.map(lc=>rRow(REVI[lc])).join('')}</div></div>`:'';
+  $('#rlist').innerHTML=rs.length?rHead+rs.slice(0,rlim).map(rRow).join('')+(rs.length>rlim?`<div class="more"><button class="btn" type="button" data-act="more">Show more (${rs.length-rlim} left)</button></div>`:''):empty('No problems match.');
+}
+function review(lc,ok){
+  const t=today(),x=R[lc]||{};
+  R=Object.assign({},R,{[lc]:{d:t,ok,n:(x.n||0)+1}});renderRev();saveR();
+  if(ok){bump();return}
+  if(!db)return;
+  const r=REVI[lc],id='p'+lc,p=PM[id];
+  if(p){if(p.solvedOn)upd(id,{stage:0,reBase:t})}
+  else if(r){const ord=Math.max(0,...P.map(q=>q.ord||0))+1;write('problems/'+id,()=>db.doc('problems/'+id).set({lc,title:r.title,slug:r.slug,level:r.level,topic:r.topics[0]||'',source:'Re-solve audit',note:"From Revision: you couldn't re-solve it cold",ord,stage:0}))}
+}
+
+/* code viewer */
+function showCode(){const r=REVI[cvLc];if(!r)return;const v=r.versions[+$('#cv-sel').value]||r.versions[r.versions.length-1],code=$('#cv-code');code.removeAttribute('data-highlighted');code.textContent=v.code;code.className='language-'+(LANG[v.lang]||'plaintext');try{if(window.hljs)window.hljs.highlightElement(code)}catch(e){}}
+function openCode(lc){
+  const r=REVI[lc];if(!r)return;cvLc=lc;closePops();
+  $('#cv-h').textContent=r.lc+'. '+r.title;
+  $('#cv-sel').innerHTML=r.versions.map((v,i)=>`<option value="${i}">Version ${i+1} · ${esc(v.lang)} · ${esc(fmt(v.date,{day:'numeric',month:'short',year:'numeric'}))}${v.rt?' · '+esc(v.rt):''}${v.n>1?' · submitted '+v.n+' times':''}</option>`).join('');
+  $('#cv-sel').value=String(r.versions.length-1);$('#cv-sel').hidden=r.versions.length<2;
+  showCode();$('#cov').classList.add('on');$('#cv-x').focus();
+}
+const closeCode=()=>{$('#cov').classList.remove('on');cvLc=null};
+
+/* timers, countdown, day off, render all */
+function tick(){
+  const now=Date.now();
+  $$('[data-act=timer]').forEach(b=>{const s=T[b.dataset.id];if(!s)return;const el=Math.floor((now-s)/1000),lim=+b.dataset.lim*60,over=el>lim,x=Math.abs(lim-el),sp=b.querySelector('span');if(sp)sp.textContent=(over?'+':'')+String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')+(over?' over: time for L1?':' left');b.classList.toggle('over',over)});
+  const ms=864e5-((now+19800000)%864e5),s=Math.floor(ms/1000);
+  $('#cd').textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':')+' left';
+}
+function toggleDay(d){const b=new Set(S.breaks||[]);if(b.has(d))b.delete(d);else b.add(d);S=Object.assign({},S,{breaks:[...b].sort()});renderAll();saveS()}
+function renderAll(){plan=schedule();renderToday();renderWeek();renderSchedule();renderProblems();renderSide();renderTable();renderHandbook();tick()}
+
+/* log dialog */
+$('#lg-hint').innerHTML=HINTS.map((h,i)=>`<label><input type="radio" name="hint" value="${i}">${h}</label>`).join('');
+$('#lg-f').innerHTML=FAILS.map(f=>`<option value="${f}">${f||'Nothing, it went fine'}</option>`).join('');
+$('#a-src').innerHTML=SOURCES.map(s=>`<option${s==='Unseen'?' selected':''}>${s}</option>`).join('');
+function openLog(p){
+  logId=p.id;closePops();$('#lg-h').textContent='Log '+p.lc+'. '+p.title;
+  const s=T[p.id];$('#lg-min').value=s?Math.max(1,Math.round((Date.now()-s)/60000)):'';
+  $('#lg-date').value=today();$('#lg-bf').checked=false;$('#lg-key').value=p.key||'';$('#lg-tr').value=p.trigger||'';$('#lg-f').value='';
+  document.querySelector('#lg-hint input[value="0"]').checked=true;
+  $('#ov').classList.add('on');$('#lg-min').focus();
+}
+const closeLog=()=>{$('#ov').classList.remove('on');logId=null};
+$('#lg-x').addEventListener('click',closeLog);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeLog()});
+$('#cov').addEventListener('click',e=>{if(e.target.id==='cov')closeCode()});
+$('#cv-x').addEventListener('click',closeCode);
+$('#cv-sel').addEventListener('change',showCode);
+$('#logf').addEventListener('submit',e=>{
+  e.preventDefault();if(!logId)return;
+  const d=$('#lg-date').value||today(),h=+((document.querySelector('#lg-hint input:checked')||{}).value||0),m=$('#lg-min').value;
+  upd(logId,{solvedOn:d,reBase:d,stage:0,hint:h,minutes:m===''?null:+m,brute:$('#lg-bf').checked,key:$('#lg-key').value.trim(),trigger:$('#lg-tr').value.trim(),failure:$('#lg-f').value});
+  delete T[logId];saveT();closeLog();bump();
+});
+
+/* popovers */
+function closePops(){$$('.pop.on').forEach(p=>p.classList.remove('on'));$$('#pfb,#phb').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function togglePop(id,btn){
+  const p=$(id),was=p.classList.contains('on');closePops();if(was)return;
+  p.classList.add('on');btn.setAttribute('aria-expanded','true');
+  const b=btn.getBoundingClientRect(),w=p.offsetWidth,vw=document.documentElement.clientWidth;
+  p.style.top=(b.bottom+window.scrollY+8)+'px';p.style.left=Math.max(16,Math.min(b.right+window.scrollX-w,vw-w-16))+'px';
+}
+$('#legend').innerHTML=[['s-todo','circle','To do. Click it to log your result'],['s-today','circle',"On today's list"],['s-done','checkc','Solved in this plan'],['s-before','checkc','Solved before this plan'],['s-due','redo','Re-solve due'],['s-own','crown','Owned: passed the 21-day re-solve']].map(([c,i,t])=>`<span class="sbtn ${c}">${I(i)}</span><span>${t}</span>`).join('')+`<span class="star on" style="cursor:default">${I('star')}</span><span>Starred, for your own shortlist</span><span class="doc" style="cursor:default">${I('doc')}</span><span>NeetCode solution and video</span><span class="doc" style="cursor:default">${I('code')}</span><span>Your old code for this problem</span>`;
+const syncF=()=>{$('#f-lv').value=pf.lv;$('#f-st').value=pf.st;$('#f-tp').value=pf.tp;$('#f-star').value=pf.star;$('#pq').value=pf.q};
+function clearF(){Object.assign(pf,{q:'',lv:'',st:'',tp:'',star:''});syncF();renderProblems()}
+$('#pfb').addEventListener('click',e=>{e.stopPropagation();togglePop('#fpop',e.currentTarget)});
+$('#phb').addEventListener('click',e=>{e.stopPropagation();togglePop('#hpop',e.currentTarget)});
+[['f-lv','lv'],['f-st','st'],['f-tp','tp'],['f-star','star']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{pf[k]=e.target.value;renderProblems()}));
+$('#f-clear').addEventListener('click',clearF);
+$('#pq').addEventListener('input',e=>{pf.q=e.target.value;renderProblems()});
+$('#pvb').addEventListener('click',()=>{pv=pv==='grouped'?'list':'grouped';saveUI();renderProblems()});
+$('#prb').addEventListener('click',()=>{
+  const{rows}=prData(),c=rows.filter(MATCH.todo),pool=c.length?c:rows;if(!pool.length)return;
+  const r=pool[Math.floor(Math.random()*pool.length)];
+  if(pv==='grouped'){openAcc=openAcc||new Set();openAcc.add(r.n.topic)}
+  renderProblems();
+  const el=document.getElementById('r-'+r.n.lc);if(!el)return;
+  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+});
+$$('.lp').forEach(b=>b.addEventListener('click',()=>{plist=b.dataset.list;psort.k='';renderProblems()}));
+
+/* clicks */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.pop'))closePops();
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id,p=PM[id],t=today();
+  if(a==='timer'){if(!T[id]){T[id]=Date.now();saveT();renderToday();tick()}}
+  else if(a==='stop'){delete T[id];saveT();renderToday()}
+  else if(a==='log'&&p)openLog(p);
+  else if(a==='pass'&&p){upd(id,{stage:(p.stage||0)+1});bump()}
+  else if(a==='fail'&&p)upd(id,{stage:0,reBase:t});
+  else if(a==='reset'&&p)upd(id,{solvedOn:null,reBase:null,stage:0,hint:null,minutes:null});
+  else if(a==='day')toggleDay(b.dataset.d);
+  else if(a==='code')openCode(+b.dataset.lc);
+  else if(a==='rok'||a==='rfail')review(+b.dataset.lc,a==='rok');
+  else if(a==='more'){rlim+=40;renderRev()}
+  else if(a==='drillx'){drill=[];renderRev()}
+  else if(a==='star'){const lc=b.dataset.lc;STARS=Object.assign({},STARS);if(STARS[lc])delete STARS[lc];else STARS[lc]=true;renderProblems();saveStars()}
+  else if(a==='acc'){const k=b.dataset.k;openAcc=openAcc||new Set();if(openAcc.has(k))openAcc.delete(k);else openAcc.add(k);renderProblems()}
+  else if(a==='xpall'){const ks=[...new Set(prData().base.map(r=>r.n.topic))],all=ks.every(k=>openAcc&&openAcc.has(k));openAcc=all?new Set():new Set(ks);renderProblems()}
+  else if(a==='psort'){const k=b.dataset.k;psort.d=psort.k===k?-psort.d:1;psort.k=k;renderProblems()}
+  else if(a==='chip'){const k=b.dataset.k;if(k==='star')pf.star=pf.star==='y'?'':'y';else pf.st=pf.st===k?'':k;syncF();renderProblems()}
+  else if(a==='fclear')clearF();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(logId)closeLog();if(cvLc!=null)closeCode();closePops()}
+  else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&location.hash==='#problems'){e.preventDefault();$('#pq').focus()}
+});
+$('#off').addEventListener('click',()=>toggleDay(today()));
+['capWd','capWe','hw'].forEach(id=>$('#'+id).addEventListener('change',()=>{S=Object.assign({},S,{capWeekday:Math.max(1,+$('#capWd').value||2),capWeekend:Math.max(1,+$('#capWe').value||3),hardWeight:+$('#hw').value||2});renderAll();saveS()}));
+$('#tbl').addEventListener('change',e=>{
+  const el=e.target,id=el.dataset.id,f=el.dataset.f;if(!id||!f)return;
+  const v=el.value;let data={};
+  if(f==='hint')data.hint=v===''?null:+v;
+  else if(f==='minutes')data.minutes=v===''?null:+v;
+  else if(f==='solvedOn')data=v?{solvedOn:v,reBase:v,stage:0}:{solvedOn:null,reBase:null,stage:0};
+  else data[f]=v;
+  upd(id,data);
+});
+const tq={};
+$('#tbl').addEventListener('input',e=>{const el=e.target,id=el.dataset.id,f=el.dataset.f;if(!id||!['key','trigger','minutes'].includes(f))return;clearTimeout(tq[id+f]);tq[id+f]=setTimeout(()=>upd(id,f==='minutes'?{minutes:el.value===''?null:+el.value}:{[f]:el.value}),500)});
+$('#tbl').addEventListener('focusout',()=>setTimeout(()=>{if(tDirty&&!$('#tbl').contains(document.activeElement))renderTable()},0));
+$('#tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(!th||!th.dataset.k||th.dataset.k==='x')return;sortD=sortK===th.dataset.k?-sortD:1;sortK=th.dataset.k;renderTable()});
+['q','fs'].forEach(id=>$('#'+id).addEventListener('input',renderTable));
+['rq','rlv','rtp','rst'].forEach(id=>$('#'+id).addEventListener('input',()=>{rlim=40;renderRev()}));
+$('#csv').addEventListener('click',async()=>{
+  const ks=COLS.slice(0,-1),q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=P.slice().sort(byOrd).map(p=>ks.map(([k])=>{const v=val(p,k);return q(k==='hint'&&v!=null?HINTS[v]:v)}).join(','));
+  const sp=$('#csv span');
+  try{await navigator.clipboard.writeText([ks.map(c=>c[1]).join(',')].concat(rows).join('\n'));sp.textContent='Copied'}catch(err){sp.textContent="Couldn't copy"}
+  setTimeout(()=>{sp.textContent='Copy as CSV'},2000);
+});
+$('#addf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const lc=+$('#a-lc').value,t=$('#a-t').value.trim();if(!lc||!t)return;
+  const id='p'+lc;if(PM[id]){$('#a-msg').textContent=lc+' is already in your tracker.';return}
+  const slug=t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),ord=Math.max(0,...P.map(p=>p.ord||0))+1;
+  write('problems/'+id,()=>db.doc('problems/'+id).set({lc,title:t,slug,level:$('#a-lv').value,topic:$('#a-tp').value.trim(),source:$('#a-src').value,note:'',ord,stage:0}));
+  $('#a-msg').textContent='Added '+lc+'. '+t+'. It goes to the end of your schedule.';e.target.reset();
+});
+$('#pick').addEventListener('click',()=>{
+  if(!REV.length)return;const t=today();
+  const c=REV.filter(r=>{const x=R[r.lc];return!x||!x.ok||days(t,x.d)>=14});
+  for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+  const seen=new Set(),out=[];
+  for(const r of c){const k=r.topics[0]||'';if(out.length<5&&!seen.has(k)){seen.add(k);out.push(r.lc)}}
+  for(const r of c){if(out.length>=5)break;if(!out.includes(r.lc))out.push(r.lc)}
+  drill=out;renderRev();
+});
+$('#cprev').addEventListener('click',()=>{calM--;renderCal()});
+$('#cnext').addEventListener('click',()=>{if(calM<0){calM++;renderCal()}});
+
+/* theme */
+function themeIcon(){const dark=document.documentElement.dataset.theme!=='light';$('#theme').innerHTML=I(dark?'sun':'moon');$('#theme').title=dark?'Light mode':'Dark mode'}
+$('#theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('dsa-theme',t)}catch(e){}themeIcon()});
+themeIcon();
+
+/* routing */
+const VIEWS=['today','problems','schedule','sheet','revision','handbook','plan','protocol'];
+function route(){
+  let h=location.hash.slice(1);if(h==='table')h='sheet';
+  const v=VIEWS.includes(h)?h:'today';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  $$('.tnav a,.menu a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  closePops();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
+
+NCS=JSON.parse($('#nc-data').textContent);
+REV=JSON.parse($('#rev-data').textContent);REV.forEach(r=>{REVI[r.lc]=r});
+$('#rtp').innerHTML='<option value="">All topics</option>'+[...new Set(REV.flatMap(r=>r.topics))].sort().map(x=>`<option>${esc(x)}</option>`).join('');
+$('#f-tp').innerHTML='<option value="">Any</option>'+[...new Set(NCS.map(n=>n.topic))].map(x=>`<option>${esc(x)}</option>`).join('');
+renderAll();
+setInterval(()=>{tick();const t=today();if(t!==day0){day0=t;renderAll()}},1000);
+
+/* local store: this browser, plus an optional data file */
+const KEY='faang-dsa-tracker',clone=x=>x==null?x:JSON.parse(JSON.stringify(x)),SEED=JSON.parse($('#seed-data').textContent);
+let ST=null,lsOk=true,FH=null,fperm=false,ftimer=0,fstat='';
+try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){lsOk=false}
+if(!ST||!ST.problems||!ST.meta)ST=clone(SEED);
+const subs={};
+const snapDoc=path=>{const[c,id]=path.split('/'),x=ST[c]&&ST[c][id];return{exists:!!x,data:()=>clone(x)}};
+const snapCol=c=>({docs:Object.keys(ST[c]||{}).map(id=>({id,data:()=>clone(ST[c][id])})),metadata:{fromCache:false}});
+const emit=path=>{const c=path.split('/')[0];(subs[c]||[]).forEach(f=>f(snapCol(c)));(subs[path]||[]).forEach(f=>f(snapDoc(path)))};
+const emitAll=()=>Object.keys(subs).forEach(k=>subs[k].forEach(f=>f(k.includes('/')?snapDoc(k):snapCol(k))));
+const canFile=typeof window.showSaveFilePicker==='function'&&!!window.indexedDB;
+const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open(KEY,1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const tx=o.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}});
+function dataStatus(){
+  const t=ST.savedAt?new Date(ST.savedAt).toLocaleString('en-IN',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  $('#d-st').textContent=(lsOk?'Saved in this browser':'Not saved in this browser')+(FH?(fperm?' and in '+FH.name:'. Data file needs reconnecting'):'')+(t?'. Last change '+t+'.':'.')+(fstat?' '+fstat[0].toUpperCase()+fstat.slice(1)+'.':'');
+  $('#svd').classList.toggle('bad',!lsOk);$('#svd').innerHTML=I(lsOk?'check':'x')+'<span>'+(lsOk?'Saved':'Not saved')+'</span>';$('#svd').title=$('#d-st').textContent+(lsOk?' Every change saves by itself.':' Download a backup now.');
+  $('#d-link').hidden=!canFile;$('#d-link span').textContent=FH?(fperm?'Change data file':'Reconnect data file'):'Link data file';
+}
+function persist(){const sv=$('#svd');sv.classList.remove('pulse');void sv.offsetWidth;sv.classList.add('pulse');ST.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(ST));lsOk=true}catch(e){lsOk=false}if(FH&&fperm){clearTimeout(ftimer);ftimer=setTimeout(writeFile,400)}dataStatus()}
+async function writeFile(){try{const w=await FH.createWritable();await w.write(JSON.stringify(ST,null,1));await w.close();fstat=''}catch(e){fperm=false;fstat="couldn't write the data file"}dataStatus()}
+async function syncFile(){try{const txt=await(await FH.getFile()).text(),j=txt.trim()?JSON.parse(txt):null;if(j&&j.problems&&j.meta&&(j.savedAt||'')>(ST.savedAt||'')){ST=j;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}emitAll()}else await writeFile()}catch(e){fstat="couldn't read the data file"}dataStatus()}
+db={doc(path){const[c,id]=path.split('/');return{
+  set(o){(ST[c]=ST[c]||{})[id]=clone(o);persist();emit(path);return Promise.resolve()},
+  update(o){if(!ST[c]||!ST[c][id])return Promise.reject({code:'not-found'});Object.assign(ST[c][id],clone(o));persist();emit(path);return Promise.resolve()},
+  onSnapshot(cb){(subs[path]=subs[path]||[]).push(cb);cb(snapDoc(path));return()=>{}}}},
+  collection(c){return{onSnapshot(cb){(subs[c]=subs[c]||[]).push(cb);cb(snapCol(c));return()=>{}}}}};
+$('#d-link').onclick=async()=>{fstat='';try{
+  if(FH&&!fperm){fperm=(await FH.requestPermission({mode:'readwrite'}))==='granted';if(fperm)await syncFile();dataStatus();return}
+  const h=await window.showSaveFilePicker({suggestedName:'dsa-tracker-data.json',types:[{description:'Tracker data',accept:{'application/json':['.json']}}]});
+  FH=h;fperm=true;await idb('readwrite',st=>st.put(h,'file')).catch(()=>{});await syncFile();
+}catch(e){if(!e||e.name!=='AbortError')fstat="couldn't link the data file"}dataStatus()};
+$('#d-down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ST,null,1)],{type:'application/json'}));a.download='dsa-tracker-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+$('#bk').onclick=()=>$('#d-down').click();
+$('#d-load').onclick=()=>$('#d-file').click();
+$('#d-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j=null;try{j=JSON.parse(await f.text())}catch(_){}
+  if(!j||!j.problems||!j.meta){msg("That file isn't a tracker backup.");return}
+  if(!confirm('Replace the tracker data in this browser with '+f.name+'?'))return;
+  ST=j;persist();emitAll();msg('')};
+if(!ST.meta.order){const idx={},lastT={};NCS.forEach((n,i)=>{idx[n.lc]=i;lastT[n.topic]=i});Object.values(ST.problems).forEach(p=>{p.ord=idx[p.lc]!=null?idx[p.lc]+1:lastT[p.topic]!=null?lastT[p.topic]+1.5:9999});ST.meta.order={v:'nc250-page'};persist()}
+db.collection('problems').onSnapshot(s=>{P=s.docs.map(d=>Object.assign({id:d.id},d.data()));PM={};P.forEach(p=>{PM[p.id]=p});loaded=true;msg(P.length?'':'No problems yet.');renderAll()});
+db.doc('meta/settings').onSnapshot(s=>{S=Object.assign({capWeekday:2,capWeekend:3,hardWeight:2,breaks:[]},s.exists?s.data():{});renderAll()});
+db.doc('meta/revision').onSnapshot(s=>{const d=s.exists?s.data():null;R=d&&d.r?Object.assign({},d.r):{};renderSide();renderRev()});
+db.doc('meta/stars').onSnapshot(s=>{const d=s.exists?s.data():null;STARS=d&&d.s?Object.assign({},d.s):{};renderProblems()});
+db.doc('meta/activity').onSnapshot(s=>{const d=s.exists?s.data():null;ACT=d&&d.d?Object.assign({},d.d):{};renderSide()});
+dataStatus();
+if(canFile)idb('readonly',st=>st.get('file')).then(async h=>{if(!h)return;FH=h;try{fperm=(await h.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fperm=false}if(fperm)await syncFile();dataStatus()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
